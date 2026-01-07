@@ -1,0 +1,798 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Demandes - Admin{% endblock %}
+
+{% block body %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --primary-color: #667eea;
+            --success-color: #00d4aa;
+            --danger-color: #ff6b9d;
+            --warning-color: #ffc107;
+            --light-bg: #f7f9fc;
+            --card-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            --hover-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--light-bg);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Navbar moderne */
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-brand i {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+
+        /* Container principal */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 76px);
+        }
+
+        /* Sidebar ultra-moderne */
+        .sidebar {
+            width: 300px;
+            background: white;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.05);
+            padding: 2.5rem 1.5rem;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-gradient);
+        }
+
+        .sidebar-header {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #1a1a2e;
+            margin-bottom: 2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header i {
+            margin-right: 0.8rem;
+            font-size: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #a0a0a0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            color: #6b7280;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+        }
+
+        .sidebar-item:hover::before {
+            width: 4px;
+        }
+
+        .sidebar-item:hover {
+            background: linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.08) 100%);
+            transform: translateX(8px);
+            color: var(--primary-color);
+        }
+
+        .sidebar-item.active {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102,126,234,0.3);
+            transform: translateX(8px);
+        }
+
+        .sidebar-item.active::before {
+            width: 0;
+        }
+
+        .sidebar-item i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-item span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar-stats {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(102,126,234,0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* Zone de contenu moderne */
+        .content-area {
+            flex: 1;
+            padding: 2.5rem;
+            background: var(--light-bg);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1a1a2e 0%, #667eea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-badge {
+            background: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            color: #1a1a2e;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-badge i {
+            font-size: 1.3rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            background: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            width: 300px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .search-box i {
+            color: #a0a0a0;
+        }
+
+        /* Table ultra-moderne */
+        .table-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2.5rem;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .custom-table thead th {
+            background: transparent;
+            color: #a0a0a0;
+            font-weight: 700;
+            padding: 1rem;
+            border: none;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .custom-table tbody td {
+            padding: 1.5rem 1rem;
+            vertical-align: middle;
+            background: white;
+            border: none;
+        }
+
+        .custom-table tbody tr {
+            background: linear-gradient(135deg, rgba(102,126,234,0.02) 0%, rgba(118,75,162,0.02) 100%);
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .custom-table tbody tr:hover {
+            background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.15);
+        }
+
+        .custom-table tbody tr td:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .custom-table tbody tr td:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .custom-table tbody td strong {
+            color: #1a1a2e;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .badge-type {
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .bg-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+            color: white !important;
+        }
+
+        .bg-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%) !important;
+            color: white !important;
+        }
+
+        .bg-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+            color: white !important;
+        }
+
+        .bg-secondary {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%) !important;
+            color: #1a1a2e !important;
+        }
+
+        /* Boutons d'action modernes */
+        .action-buttons {
+            display: flex;
+            gap: 0.7rem;
+        }
+
+        .btn-action {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.3);
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+        }
+
+        .btn-action:hover::before {
+            transform: scale(2);
+        }
+
+        .btn-validate {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(67,233,123,0.3);
+        }
+
+        .btn-validate:hover {
+            transform: translateY(-4px) rotate(5deg);
+            box-shadow: 0 12px 30px rgba(67,233,123,0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(250,112,154,0.3);
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-4px) rotate(-5deg);
+            box-shadow: 0 12px 30px rgba(250,112,154,0.4);
+        }
+
+        .btn-action i {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Notification ultra-moderne */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 1.3rem 2rem;
+            background: white;
+            color: #1a1a2e;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .notification.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(500px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification i {
+            font-size: 1.8rem;
+            background: var(--success-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .notification.danger i {
+            background: var(--danger-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .notification span {
+            font-weight: 600;
+        }
+
+        /* Message vide */
+        .no-data {
+            text-align: center;
+            padding: 4rem;
+            color: #a0a0a0;
+        }
+
+        .no-data i {
+            font-size: 4rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .sidebar::before {
+                width: 100%;
+                height: 4px;
+            }
+
+            .sidebar-item:hover {
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .table-card {
+                padding: 1.5rem;
+            }
+
+            .custom-table thead th,
+            .custom-table tbody td {
+                padding: 1rem 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Animation de chargement */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid px-4">
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-hospital-fill"></i> Système de Gestion des Demandes
+            </span>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="bi bi-grid-fill"></i>
+                <span>Tableau de Bord</span>
+            </div>
+
+        </aside>
+
+        <!-- Zone de contenu -->
+        <main class="content-area">
+            <div class="content-header">
+                <h1 class="page-title">Liste des Demandes</h1>
+                <div class="admin-info">
+                    
+                    <div class="admin-badge">
+                        <i class="bi bi-person-circle"></i>
+                        <span>Admin</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Adresse</th>
+                                <th>Type de demande</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="demandesTableBody">
+                            <tr>
+                                <td><strong>Nadège Diop</strong></td>
+                                <td>Liberté 6</td>
+                                <td>
+                                    <span class="badge badge-type bg-info">Consultation</span>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-validate" onclick="validateDemande(this)" title="Valider la demande">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                        <button class="btn-action btn-delete" onclick="deleteDemande(this)" title="Supprimer la demande">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonction pour valider une demande
+        function validateDemande(button) {
+            const row = button.closest('tr');
+            row.style.backgroundColor = 'rgba(67,233,123,0.1)';
+            
+            setTimeout(() => {
+                row.style.transition = 'background-color 0.5s ease';
+                row.style.backgroundColor = '';
+            }, 2000);
+            
+            updateStats();
+            showNotification('Demande validée avec succès !', 'success');
+        }
+        
+        // Fonction pour supprimer une demande
+        function deleteDemande(button) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette demande ?')) {
+                const row = button.closest('tr');
+                row.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(100px)';
+                
+                setTimeout(() => {
+                    row.remove();
+                    checkEmptyTable();
+                    updateStats();
+                }, 400);
+                
+                showNotification('Demande supprimée !', 'danger');
+            }
+        }
+        
+        // Fonction pour filtrer les demandes
+        function filterDemandes(type) {
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.sidebar-item').classList.add('active');
+            
+            const rows = document.querySelectorAll('#demandesTableBody tr');
+            
+            rows.forEach(row => {
+                if (type === 'all') {
+                    row.style.display = '';
+                } else {
+                    const badge = row.querySelector('.badge-type');
+                    if (badge) {
+                        const demandType = badge.textContent.toLowerCase().trim();
+                        row.style.display = demandType === type ? '' : 'none';
+                    }
+                }
+            });
+        }
+        
+        // Fonction de recherche
+        function searchDemandes() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const rows = document.querySelectorAll('#demandesTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        }
+        
+        // Fonction pour vérifier si la table est vide
+        function checkEmptyTable() {
+            const tbody = document.getElementById('demandesTableBody');
+            if (tbody.children.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="no-data">
+                            <i class="bi bi-inbox"></i>
+                            <p style="font-size: 1.1rem; font-weight: 600;">Aucune demande pour le moment</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // Mettre à jour les statistiques
+        function updateStats() {
+            const rows = document.querySelectorAll('#demandesTableBody tr');
+            document.getElementById('totalDemandes').textContent = rows.length;
+            document.getElementById('enAttente').textContent = rows.length;
+        }
+        
+        // Fonction pour afficher les notifications
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            if (type === 'danger') {
+                notification.classList.add('danger');
+            }
+            
+            const icon = type === 'success' ? 'check-circle-fill' : 'x-circle-fill';
+            
+            notification.innerHTML = `
+                <i class="bi bi-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) reverse';
+                setTimeout(() => {
+                    notification.remove();
+                }, 500);
+            }, 3000);
+        }
+
+        // Ajouter des exemples de données au chargement
+        window.addEventListener('DOMContentLoaded', function() {
+            const exemples = [
+                { nom: 'Amadou Sall', adresse: 'Plateau', type: 'Liberté', color: 'bg-success' },
+                { nom: 'Fatou Gueye', adresse: 'Mermoz', type: 'Réclamation', color: 'bg-warning' },
+                { nom: 'Moussa Kane', adresse: 'Ouakam', type: 'Information', color: 'bg-secondary' }
+            ];
+
+            const tbody = document.getElementById('demandesTableBody');
+            
+            exemples.forEach(ex => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${ex.nom}</strong></td>
+                    <td>${ex.adresse}</td>
+                    <td>
+                        <span class="badge badge-type ${ex.color}">${ex.type}</span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-validate" onclick="validateDemande(this)" title="Valider la demande">
+                                <i class="bi bi-check-lg"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="deleteDemande(this)" title="Supprimer la demande">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateStats();
+        });
+    </script>
+{% endblock %}
